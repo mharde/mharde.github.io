@@ -1334,7 +1334,7 @@ packages:
 
   astro@7.4.13:
     resolution: {integrity: sha512-tcpMXEB9jypYzbnzT/g6yxL0jRkFlj3WsvxcWgsxRjPBUE6r81qLo/7kN5GMWz6hC7spzrg6fvCeL2HG0Bl68g==}
-    engines: {node: '>=22.23.4', npm: '>=9.6.5', pnpm: '>=7.1.0'}
+    engines: {node: '>=22.23.4', npm: '>=9.6.5', pnpm: '>=9.15.4'}
     hasBin: true
     peerDependencies:
       '@astrojs/markdown-remark': ^7.3.0
