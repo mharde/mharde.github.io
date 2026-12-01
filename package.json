@@ -18,6 +18,8 @@
     "@astrojs/sitemap": "^3.7.6",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
+    "rehype-autolink-headings": "^7.1.0",
+    "rehype-callouts": "^2.2.0",
     "tailwindcss": "^4.3.5"
   }
 }
