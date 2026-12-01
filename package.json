@@ -18,8 +18,16 @@
     "@astrojs/sitemap": "^3.7.6",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
+    "dayjs": "^1.11.23",
+    "lodash": "^4.18.1",
+    "lodash.kebabcase": "^4.1.1",
     "rehype-autolink-headings": "^7.1.0",
     "rehype-callouts": "^2.2.0",
+    "satori": "^0.64.3",
+    "slugify": "^1.6.9",
     "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@types/lodash.kebabcase": "^4.1.9"
   }
 }
