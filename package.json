@@ -25,9 +25,10 @@
     "rehype-callouts": "^2.2.0",
     "satori": "^0.64.3",
     "slugify": "^1.6.9",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5"    
   },
   "devDependencies": {
     "@types/lodash.kebabcase": "^4.1.9"
-  }
+  },
+  "packageManager": "pnpm@12.0.0"
 }
