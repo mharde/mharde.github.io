@@ -3,4 +3,4 @@
 ```sh
 work in progress
 ```
-Used AstroDocs with the starglow theme.
+Used AstroDocs with the minrock theme.
