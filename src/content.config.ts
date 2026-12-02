@@ -1,170 +1,44 @@
-import { readFileSync } from "node:fs";
-import { defineCollection, reference } from "astro:content";
-import { z } from "astro/zod";
-import { glob, type Loader } from "astro/loaders";
-import config from "@/config";
-import { entryTimezone, withCalendarDays } from "@/utils/calendarDate";
-import { postEntryId } from "@/utils/postEntryId";
-import {
-  NOTE_PATH,
-  PROJECT_PATH,
-  noteEntryId,
-  projectEntryId,
-} from "@/utils/content/entryIds";
-import { tagList, title } from "@/utils/content/fields";
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
+import { glob } from 'astro/loaders';
 
-export const BLOG_PATH = "src/content/blog";
+const safeTagSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine((t) => !/[\/\\?#%]/.test(t), {
+    message: 'Tags cannot contain URL-reserved characters (/, \\, ?, #, %)',
+  });
 
-// Properties Obsidian writes that the site has no use for: accepted, then
-// dropped, with `features.obsidian` on.
-const OBSIDIAN_ONLY = [
-  "aliases",
-  "alias",
-  "cssclasses",
-  "cssclass",
-  "publish",
-  "permalink",
-  "created",
-  "modified",
-] as const;
-
-const frontmatter = <T extends z.ZodRawShape>(shape: T) =>
-  config.features.obsidian
-    ? z
-        .strictObject({
-          ...shape,
-          ...Object.fromEntries(
-            OBSIDIAN_ONLY.map(key => [key, z.unknown().optional()])
-          ),
-        })
-        .transform(data => {
-          const out: Record<string, unknown> = { ...data };
-          for (const key of OBSIDIAN_ONLY) delete out[key];
-          return out as z.output<z.ZodObject<T>>;
-        })
-    : z.strictObject(shape);
-
-// Obsidian also writes `tags: rust`, `#rust` or an empty `tags:`.
-const normaliseTags = (value: unknown): unknown => {
-  if (value === null) return [];
-  const list = typeof value === "string" ? value.split(/[\s,]+/) : value;
-  if (!Array.isArray(list)) return value;
-  return list
-    .map(tag => (typeof tag === "string" ? tag.replace(/^#/, "") : tag))
-    .filter(tag => tag !== "");
-};
-const tags = () =>
-  (config.features.obsidian
-    ? z.preprocess(normaliseTags, tagList())
-    : tagList()
-  ).default([]);
-
-// A date written without a time (`2026-01-01`) is a calendar day in the
-// entry's timezone. Only the file text tells it apart from midnight UTC, so
-// the loader passes such values on already moved into that zone.
-const calendarDays = (loader: Loader): Loader => ({
-  ...loader,
-  load: context =>
-    loader.load({
-      ...context,
-      parseData: props =>
-        context.parseData({
-          ...props,
-          data: props.filePath
-            ? withCalendarDays(
-                props.data,
-                readFileSync(props.filePath, "utf8"),
-                entryTimezone(props.data, config.site.timezone)
-              )
-            : props.data,
-        }),
-    }),
-});
-
-const posts = defineCollection({
-  loader: calendarDays(
-    glob({
-      pattern: "**/[^_]*.{md,mdx}",
-      base: `./${BLOG_PATH}`,
-      generateId: ({ entry, base, data }) =>
-        postEntryId(
-          entry,
-          data,
-          config.site.timezone,
-          readFileSync(new URL(entry, base), "utf8")
-        ),
-    })
-  ),
-  schema: ({ image }) =>
-    frontmatter({
-      author: z.string().default(config.site.author),
-      pubDatetime: z.date(),
-      modDatetime: z.date().optional().nullable(),
-      title: title(),
-      draft: z.boolean().optional(),
-      tags: tags(),
-      ogImage: image().or(z.string()).optional(),
-      description: z.string(),
-      canonicalUrl: z.httpUrl().optional(),
-      syndication: z.array(z.httpUrl()).default([]),
-      hideEditPost: z.boolean().optional(),
-      hideToc: z.boolean().optional(),
-      // An empty value means "not set", so the site timezone applies.
-      timezone: z
-        .string()
-        .optional()
-        .transform(tz => tz || undefined),
-    }),
-});
-
-const notes = defineCollection({
-  loader: calendarDays(
-    glob({
-      pattern: "**/[^_]*.{md,mdx}",
-      base: `./${NOTE_PATH}`,
-      generateId: ({ entry }) => noteEntryId(entry),
-    })
-  ),
-  schema: frontmatter({
-    title: title(),
-    description: z.string().optional(),
-    tags: tags(),
-    updated: z.date().optional(),
-    canonicalUrl: z.httpUrl().optional(),
-    syndication: z.array(z.httpUrl()).default([]),
-    draft: z.boolean().optional(),
-  }),
+const blog = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/blog' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    tags: z.array(safeTagSchema).default([]).transform((tags) => [...new Set(tags)]),
+    draft: z.boolean().default(false),
+    image: z.string().optional(),
+    audio: z.boolean().default(true),
+  })
 });
 
 const projects = defineCollection({
-  loader: glob({
-    pattern: "**/[^_]*.{md,mdx}",
-    base: `./${PROJECT_PATH}`,
-    generateId: ({ entry }) => projectEntryId(entry),
-  }),
-  schema: frontmatter({
-    title: title(),
+  loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/projects' }),
+  schema: z.object({
+    title: z.string(),
     description: z.string(),
-    stack: z.array(z.string()).default([]),
-    status: z.enum(["active", "maintained", "archived"]),
-    githubUrl: z.httpUrl().optional(),
-    docsUrl: z.httpUrl().optional(),
-    websiteUrl: z.httpUrl().optional(),
+    date: z.coerce.date(),
+    category: z.string().default('General'),
+    tags: z.array(safeTagSchema).default([]).transform((tags) => [...new Set(tags)]),
+    stars: z.number().default(0),
+    repoUrl: z.url().optional(),
+    demoUrl: z.url().optional(),
+    draft: z.boolean().default(false),
+    emoji: z.string().default('📦'),
     featured: z.boolean().default(false),
-    relatedPosts: z.array(reference("posts")).default([]),
-    draft: z.boolean().optional(),
-  }),
+  })
 });
 
-const pages = defineCollection({
-  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/pages" }),
-  schema: z.strictObject({
-    title: title(),
-    description: z.string().optional(),
-    ogImage: z.string().optional(),
-    canonicalUrl: z.httpUrl().optional(),
-    specialties: z.array(z.string()).optional(),
-  }),
-});
-
-export const collections = { posts, notes, projects, pages };
+export const collections = { blog, projects };

@@ -1,11 +1,12 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "public/pagefind", ".obsidian", ".trash"],
+  "exclude": ["dist", "public/scatterleaf.js"],
   "compilerOptions": {
+    "strictNullChecks": true,
+    "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"],
-      "@/starglow.config": ["./starglow.config"]
+      "@/*": ["src/*"]
     }
   }
 }

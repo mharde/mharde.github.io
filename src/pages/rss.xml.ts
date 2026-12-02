@@ -1,17 +1,21 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
+import { siteConfig } from '../config/site';
 
-export async function GET(context) {
+export async function GET(context: any) {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
   return rss({
-    title: 'My blog',
-    description: 'Articles, tutorials, notes.',
-    site: context.site,
-    items: posts.map((p) => ({
-      title: p.data.title,
-      description: p.data.description,
-      pubDate: p.data.publishDate,
-      link: `/blog/${p.id}`,
+    title: siteConfig.title,
+    description: siteConfig.description,
+    site: context.site || siteConfig.siteUrl,
+    items: sortedPosts.map((post) => ({
+      title: post.data.title,
+      pubDate: post.data.pubDate,
+      description: post.data.description,
+      link: `/blog/${post.id}/`
     })),
+    customData: `<language>en-us</language>`
   });
 }

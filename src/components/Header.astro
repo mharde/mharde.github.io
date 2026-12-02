@@ -1,181 +1,236 @@
 ---
-import { getRelativeLocaleUrl } from "astro:i18n";
-import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
-import IconSearch from "@/assets/icons/IconSearch.svg";
-import IconMoon from "@/assets/icons/IconMoon.svg";
-import { stripBase, stripLocale } from "@/utils/withBase";
-import { getSections } from "@/utils/content/sections";
-import { useTranslations, useLocale } from "@/i18n";
-import config from "@/config";
+import { siteConfig } from '../config/site';
+import ThemeSelector from './ThemeSelector.astro';
+import SocialDropdown from './SocialDropdown.astro';
+import LanguageSelector from './LanguageSelector.astro';
 
-type Props = { hCard?: boolean };
+interface Props {
+  currentPath?: string;
+}
 
-const { hCard = false } = Astro.props;
-const { site, features } = config;
-
-const locale = useLocale(Astro);
-const t = useTranslations(locale);
-
-// Without the base prefix, so isActive works under any deploy subdirectory.
-const relativePath = stripBase(Astro.url.pathname);
-const pathWithoutTrailingSlash =
-  relativePath.endsWith("/") && relativePath !== "/"
-    ? relativePath.slice(0, -1)
-    : relativePath;
-
-const currentPath = stripLocale(pathWithoutTrailingSlash, locale);
-
-const isActive = (path: string) => {
-  const currentPathArray = currentPath.split("/").filter(p => p.trim());
-  const pathArray = path.split("/").filter(p => p.trim());
-  return currentPath === path || currentPathArray[0] === pathArray[0];
-};
-
-const sections = await getSections();
-const searchable = sections.posts || sections.notes || sections.projects;
-const homeUrl = getRelativeLocaleUrl(locale, "");
-const navItems = [
-  {
-    show: sections.posts,
-    path: "/blog",
-    href: getRelativeLocaleUrl(locale, "blog"),
-    label: t.nav.blog,
-  },
-  {
-    show: sections.notes,
-    path: "/notes",
-    href: getRelativeLocaleUrl(locale, "notes"),
-    label: t.nav.notes,
-  },
-  {
-    show: sections.projects,
-    path: "/projects",
-    href: getRelativeLocaleUrl(locale, "projects"),
-    label: t.nav.projects,
-  },
-  {
-    show: true,
-    path: "/about",
-    href: getRelativeLocaleUrl(locale, "about"),
-    label: t.nav.about,
-  },
-].filter(item => item.show);
+const { currentPath = Astro.url.pathname } = Astro.props;
+const features = siteConfig.features ?? {};
+const showSearch = features.search !== false;
+const showThemeSwitcher = features.themeSwitcher !== false;
 ---
 
-<a id="skip-to-content" href="#main-content" class="skip-link">
-  {t.a11y.skipToContent}
-</a>
+<header class="site-header">
+  <div class="container-wide header-inner">
+    <!-- Brand -->
+    <a href="/" class="brand" aria-label="Minrock Home">
+      <span class="brand-rock">🪨</span>
+      <span class="brand-title">{siteConfig.title}</span>
+    </a>
 
-<header class="band">
-  <div class="col">
-    <div class="site-bar">
-      <a
-        href={homeUrl}
-        class:list={["wordmark", { "u-url": hCard }]}
-        aria-current={currentPath === "/" ? "page" : undefined}
-      >
-        {site.wordmark}
-        <span class="cursor" aria-hidden="true">
-          _
-        </span>
-      </a>
-      <div class="site-tools">
-        {features.search !== false && searchable && (
-          <a
-            id="search-link"
-            href={getRelativeLocaleUrl(locale, "search")}
-            class="icon-btn"
-            title={t.nav.search}
-            aria-label={t.nav.search}
-            aria-current={isActive("/search") ? "page" : undefined}
-          >
-            <IconSearch aria-hidden="true" />
+    <!-- Main Nav -->
+    <nav class="nav" aria-label="Main Navigation">
+      {siteConfig.navLinks.map((link) => {
+        const isActive = currentPath === link.href || (link.href !== '/' && currentPath.startsWith(link.href));
+        return (
+          <a href={link.href} class:list={['nav-link', { active: isActive }]} aria-current={isActive ? 'page' : undefined}>
+            {link.title}
           </a>
-        )}
-        {features.lightAndDarkMode && (
-          <button
-            id="theme-btn"
-            type="button"
-            class="icon-btn"
-            title={t.a11y.toggleTheme}
-            aria-label={t.a11y.toggleTheme}
-            aria-pressed="false"
-          >
-            <IconMoon class="icon-moon" aria-hidden="true" />
-            <IconSunHigh class="icon-sun" aria-hidden="true" />
-          </button>
-        )}
+        );
+      })}
+    </nav>
+
+    <!-- Header Actions -->
+    <div class="header-actions">
+      <!-- Search Trigger (Desktop) -->
+      {showSearch && (
+        <button id="header-search-btn" class="search-trigger desktop-only" type="button" aria-label="Search (Ctrl + K)" title="Search (Ctrl + K)">
+          <div class="search-trigger-inner">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <span class="search-trigger-text">Search...</span>
+          </div>
+          <kbd class="search-trigger-kbd">Ctrl K</kbd>
+        </button>
+      )}
+
+      <!-- Mobile Search Button -->
+      {showSearch && (
+        <button id="mobile-search-btn" class="icon-btn mobile-only" type="button" aria-label="Search" title="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </button>
+      )}
+
+      <!-- Clustered Controls: Social + Theme + Language Dropdowns -->
+      <div class="header-controls">
+        <SocialDropdown />
+        {showThemeSwitcher && <ThemeSelector />}
+        <LanguageSelector />
       </div>
     </div>
-    <nav class="site-nav" aria-label={t.a11y.mainNav}>
-      <ul>
-        {navItems.map(item => (
-          <li>
-            <a
-              href={item.href}
-              aria-current={isActive(item.path) ? "page" : undefined}
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
   </div>
 </header>
 
-<script>
-  import { isModalOpen, isPlainKey, isTyping } from "@/scripts/keys";
-
-  function handleSkipToContent() {
-    const skipLink = document.getElementById("skip-to-content");
-    if (!skipLink) return;
-    skipLink.addEventListener("click", e => {
-      if (
-        e.defaultPrevented ||
-        e.metaKey ||
-        e.ctrlKey ||
-        e.shiftKey ||
-        e.button !== 0
-      )
-        return;
-      e.preventDefault();
-      const target = document.getElementById("main-content");
-      if (target) {
-        target.setAttribute("tabindex", "-1");
-        target.addEventListener(
-          "blur",
-          () => target.removeAttribute("tabindex"),
-          {
-            once: true,
-          }
-        );
-        target.focus();
-        target.scrollIntoView();
-      }
-    });
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--border);
+    padding: 0.85rem 0;
+    margin-bottom: 2rem;
+    background: var(--bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
   }
 
-  // "/" opens search from anywhere except a text field. Bound once: the
-  // listener survives client-side navigation.
-  function onSlash(event: KeyboardEvent) {
-    if (event.key !== "/" || !isPlainKey(event)) return;
-    if (isTyping(event.target) || isModalOpen()) return;
-    const input = document.querySelector<HTMLInputElement>(
-      ".pagefind-ui__search-input"
-    );
-    if (input) {
-      event.preventDefault();
-      input.focus();
-      return;
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .brand-rock {
+    font-size: 1.35rem;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .nav-link {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 0.2rem 0.35rem;
+    border-radius: 4px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .nav-link:hover {
+    color: var(--text);
+  }
+
+  .nav-link.active {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .header-controls {
+    /* Shared control button width and padding for uniform header toolbar symmetry */
+    --header-control-button-width: 44px;
+    --header-control-button-padding: 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /* Search Trigger */
+  .search-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.35rem 0.65rem;
+    min-width: 145px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background-color: var(--bg-surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .search-trigger-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .search-trigger:hover {
+    border-color: var(--accent);
+    color: var(--text);
+    background-color: var(--bg-subtle);
+  }
+
+  .search-trigger-kbd {
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background-color: var(--bg);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .icon-btn:hover {
+    color: var(--text);
+    border-color: var(--accent);
+    background-color: var(--bg-subtle);
+  }
+
+  .desktop-only {
+    display: inline-flex;
+  }
+
+  .mobile-only {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .desktop-only {
+      display: none;
     }
-    const link = document.querySelector<HTMLAnchorElement>("#search-link");
-    if (!link) return;
-    event.preventDefault();
-    link.click();
+    .mobile-only {
+      display: inline-flex;
+    }
   }
-  document.addEventListener("keydown", onSlash);
 
-  handleSkipToContent();
-  document.addEventListener("astro:after-swap", handleSkipToContent);
-</script>
+  @media (max-width: 768px) {
+    .header-inner {
+      flex-wrap: wrap;
+      row-gap: 0.85rem;
+    }
+
+    .header-actions {
+      width: 100%;
+      justify-content: center;
+      margin-top: 0.2rem;
+    }
+  }
+</style>
