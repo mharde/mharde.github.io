@@ -2,7 +2,7 @@
 
 :root {
   /* Default: Clean White (Editorial) */
-  --bg: #feb091;
+  --bg: #ffffff;
   --bg-surface: #f8fafc;
   --bg-subtle: #f1f5f9;
   --text: #972c8b;
@@ -22,7 +22,7 @@
   --bg: #f7f4ea;
   --bg-surface: #fffdf8;
   --bg-subtle: #eee7d5;
-  --text: #292524;
+  --text: #972c8b;
   --text-muted: #57534e;
   --border: #e5dac1;
   --accent: #92400e;
@@ -37,7 +37,7 @@
   --bg: #0b1120;
   --bg-surface: #1e293b;
   --bg-subtle: #334155;
-  --text: #f8fafc;
+  --text: #feb091;
   --text-muted: #94a3b8;
   --border: #334155;
   --accent: #38bdf8;
@@ -52,7 +52,7 @@
   --bg: #000000;
   --bg-surface: #0a0e14;
   --bg-subtle: #161b22;
-  --text: #f0f6fc;
+  --text: #feb091;
   --text-muted: #8b949e;
   --border: #30363d;
   --accent: #58a6ff;
