@@ -2,10 +2,10 @@
 
 :root {
   /* Default: Clean White (Editorial) */
-  --bg: #ffffff;
+  --bg: #feb091;
   --bg-surface: #f8fafc;
   --bg-subtle: #f1f5f9;
-  --text: #0f172a;
+  --text: #972c8b;
   --text-muted: #64748b;
   --border: #e2e8f0;
   --accent: #2563eb;
