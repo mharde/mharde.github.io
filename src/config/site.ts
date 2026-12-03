@@ -70,14 +70,14 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  title: 'Minrock',
-  tagline: 'Raw ideas from your personal vault, finely polished into an ultra-fast static blog.',
-  description: 'Minimalist, typography-first Astro 7 theme crafted for technical writers and Obsidian vaults. Pure SSG, zero bloat.',
-  author: 'Renato Rezende',
+  title: 'Maggie H.D.',
+  tagline: 'that person reformatting the docs.',
+  description: 'a tech blog and portfolio.',
+  author: 'Maggie H.D.',
   // Substitua pelo seu domínio de produção (usado para SEO Canônico, OpenGraph e RSS)
   // Replace with your production domain (used for Canonical SEO, OpenGraph and RSS feeds)
   // Can be overridden via environment variable (e.g. Vercel: SITE_URL=https://yourdomain.com)
-  siteUrl: (typeof process !== 'undefined' && process.env?.SITE_URL) || (import.meta as any).env?.SITE_URL || 'https://minrock.vercel.app',
+  siteUrl: (typeof process !== 'undefined' && process.env?.SITE_URL) || (import.meta as any).env?.SITE_URL || 'https://mharde.github.io',
   defaultTheme: 'cream',
   // Granular Feature Flags — "Complete by default, minimalist on demand"
   // Toggle any feature to false to completely omit markup & scripts in static build
@@ -94,9 +94,9 @@ export const siteConfig: SiteConfig = {
     comments: true
   },
   socialLinks: {
-    github: 'https://github.com/rnt-rez/minrock',
-    linkedin: 'https://example.com/',
-    email: 'https://example.com/'
+    github: 'https://github.com/mharde',
+    linkedin: 'https://www.linkedin.com/margaret-harden-technical-writer/',
+    email: 'margaret.anamaria.harden@gmail.com'
   },
   navLinks: [
     { title: 'Home', href: '/' },
@@ -106,9 +106,9 @@ export const siteConfig: SiteConfig = {
     { title: 'About', href: '/about' }
   ],
   comments: {
-    enabled: true,
+    enabled: false,
     provider: 'scatterleaf',
-    repo: 'rnt-rez/minrock',
+    repo: 'mharde.github.io',
     category: 'General',
     theme: 'auto',
     lang: 'auto',
