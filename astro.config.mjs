@@ -12,7 +12,7 @@ if (env.SITE_URL) {
 }
 
 export default defineConfig({
-  site: env.SITE_URL || 'https://minrock.vercel.app',
+  site: env.SITE_URL || 'https://mharde.github.io',
   integrations: [sitemap()],
   prefetch: {
     prefetchAll: true,
