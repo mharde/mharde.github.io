@@ -15,7 +15,7 @@
               "type": "bases",
               "state": {
                 "file": "_bases/Home.base",
-                "viewName": "Blog"
+                "viewName": "Projects"
               },
               "pinned": true,
               "icon": "lucide-home",
