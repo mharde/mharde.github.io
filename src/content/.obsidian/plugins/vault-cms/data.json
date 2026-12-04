@@ -31,7 +31,7 @@
       "draftLogic": "true-draft",
       "hasDraftStatus": true,
       "imageProperty": "image",
-      "template": "---\ntitle: \"{{title}}\"\ndescription: \"\"\npubDate: {{date}}\ntags: []\ndraft: false\n---"
+      "template": "---\ntitle: \"{{title}}\"\npubDate: {{date}}\ndescription: \"\"\ntags: []\ndraft: true\n---\n"
     },
     "content-type-minrock-projects": {
       "titleProperty": "title",
@@ -42,14 +42,14 @@
       "draftLogic": "true-draft",
       "hasDraftStatus": false,
       "imageProperty": "image",
-      "template": "---\ntitle: \"{{title}}\"\ndescription: \"\"\ndate: {{date}}\ncategory: \"Open Source\"\ntags: []\nemoji: \"🚀\"\nrepoUrl: \"\"\ndemoUrl: \"\"\nfeatured: false\n---"
+      "template": "---\ntitle: \"{{title}}\"\ndate: {{date}}\ndescription: \"\"\ncategory: \"\"\ntags: []\nstars: 64\nrepoUrl: \"\"\ndemoUrl: \"\"\nemoji: \"\"\nfeatured: false\n---\n"
     }
   },
   "attachmentHandlingMode": "same-folder",
   "preset": "vanilla",
   "presetName": "",
   "presetsRepo": "davidvkimball/vaultcms-presets",
-  "enableEditingToolbar": false,
+  "enableEditingToolbar": true,
   "enableExtendedFileTypes": false,
   "enabledPlugins": [
     "astro-composer",
@@ -80,17 +80,35 @@
         "id": "content-type-minrock-blog",
         "name": "Blog",
         "folder": "blog",
-        "template": "---\ntitle: \"{{title}}\"\ndescription: \"\"\npubDate: {{date}}\ntags: []\ndraft: false\n---",
+        "template": "---\ntitle: \"{{title}}\"\npubDate: {{date}}\ndescription: \"\"\ntags: []\ndraft: true\n---\n",
         "enabled": true,
         "linkBasePath": "/blog/",
         "creationMode": "folder",
         "indexFileName": "index"
+      },
+      {
+        "id": "content-type-minrock-projects",
+        "name": "Projects",
+        "folder": "projects",
+        "template": "---\ntitle: \"{{title}}\"\ndate: {{date}}\ndescription: \"\"\ncategory: \"\"\ntags: []\nstars: 64\nrepoUrl: \"\"\ndemoUrl: \"\"\nemoji: \"\"\nfeatured: false\n---\n",
+        "enabled": true,
+        "linkBasePath": "/projects/",
+        "creationMode": "folder",
+        "indexFileName": "index"
       }
     ],
-    "defaultTemplate": "",
+    "defaultTemplate": "---\ntitle: \"{{title}}\"\npubDate: {{date}}\ndescription: \"\"\ntags: []\ndraft: true\n---\n",
     "configFilePath": "../../astro.config.mjs",
     "terminalProjectRootPath": "../..",
-    "showMdxFilesInExplorer": false
+    "showMdxFilesInExplorer": false,
+    "postsFolder": "blog",
+    "postsCreationMode": "folder",
+    "postsIndexFileName": "index",
+    "syncDraftDate": true,
+    "draftDetectionMode": "property",
+    "draftProperty": "draft",
+    "draftLogic": "true-is-draft",
+    "publishDateField": "pubDate"
   },
   "seoConfig": {
     "titleProperty": "title",
@@ -142,7 +160,12 @@
       "md",
       "mdx"
     ],
-    "debugMode": false
+    "debugMode": false,
+    "banner": {
+      "properties": {
+        "imageProperty": "image"
+      }
+    }
   },
   "homeBase": {
     "homeBaseType": "File",
@@ -192,7 +215,7 @@
     "autoConfigureObsidianGit": true,
     "repoName": "minrock"
   },
-  "deploymentPlatform": "vercel",
+  "deploymentPlatform": "github-pages",
   "resolvePublicImages": true,
   "runWizardOnStartup": false,
   "wizardCompleted": true,

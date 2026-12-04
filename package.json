@@ -39,8 +39,7 @@
     "audit:security": "node scripts/audit-security.mjs",
     "audit:google": "node scripts/audit-google-search.mjs",
     "astro": "astro",
-    "postinstall": "node scripts/sign-native-bindings.js",
-    "prepare": "husky"
+    "postinstall": "node scripts/sign-native-bindings.js"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

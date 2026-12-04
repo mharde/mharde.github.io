@@ -1,6 +1,4 @@
-filters:
-  and:
-    - file.ext == "md"
+defaultView: "Blog"
 formulas:
   Slug: |-
     if(file.folder.startsWith("blog"), "/blog/" + file.name.replace(".md", ""),
@@ -20,30 +18,36 @@ formulas:
         "root"
       )
     )
+
+filters:
+  and:
+    - file.ext == "md"
+
 properties:
-  file.fullname:
+  "file.fullname":
     displayName: Full File Name
-  file.name:
+  "file.name":
     displayName: File Name
-  formula.Slug:
+  "formula.Slug":
     displayName: Path
-  note.date:
+  "note.date":
     displayName: Date
-  note.description:
+  "note.description":
     displayName: Description
-  note.draft:
+  "note.draft":
     displayName: Draft
-  note.image:
+  "note.image":
     displayName: Image
-  note.pubDate:
+  "note.pubDate":
     displayName: PubDate
-  note.tags:
+  "note.tags":
     displayName: Tags
-  note.title:
+  "note.title":
     displayName: Title
+
 views:
   - type: cms
-    name: Blog
+    name: "Blog"
     filters:
       and:
         - file.folder.startsWith("blog")
@@ -51,22 +55,22 @@ views:
     sort:
       - property: pubDate
         direction: DESC
-    fallbackToEmbeds: never
+    fallbackToEmbeds: "never"
     propertyDisplay1: note.pubDate
     showTextPreview: true
-    imageFormat: cover
+    imageFormat: "cover"
     imageProperty: note.image
     showDate: true
     showDraftStatus: true
     draftStatusProperty: note.draft
-    propertyLabels: above
+    propertyLabels: "above"
     titleProperty: note.title
     propertyLayout12SideBySide: false
     propertyLayout34SideBySide: false
     showTags: true
     tagsProperty: note.tags
     customizeNewButton: true
-    newNoteLocation: blog
+    newNoteLocation: "blog"
     cardSize: 250
     imageAspectRatio: 0.55
     maxTagsToShow: 3
@@ -74,7 +78,7 @@ views:
     descriptionProperty: note.description
     hideQuickEditIcon: false
   - type: cms
-    name: Projects
+    name: "Projects"
     filters:
       and:
         - file.folder.startsWith("projects")
@@ -82,22 +86,22 @@ views:
     sort:
       - property: date
         direction: DESC
-    fallbackToEmbeds: never
+    fallbackToEmbeds: "never"
     propertyDisplay1: note.date
     showTextPreview: true
-    imageFormat: none
+    imageFormat: "none"
     showDate: true
     showDraftStatus: false
-    propertyLabels: above
+    propertyLabels: "above"
     titleProperty: note.title
     showTags: true
     tagsProperty: note.tags
     customizeNewButton: true
-    newNoteLocation: projects
+    newNoteLocation: "projects"
     cardSize: 250
     descriptionProperty: note.description
   - type: cms
-    name: Vault CMS Guide
+    name: "Vault CMS Guide"
     filters:
       and:
         - file.name.endsWith("GUIDE")
@@ -105,13 +109,13 @@ views:
     sort:
       - property: file.ctime
         direction: DESC
-    fallbackToEmbeds: never
+    fallbackToEmbeds: "never"
     propertyDisplay1: file.fullname
     showTextPreview: true
-    imageFormat: none
+    imageFormat: "none"
     showDate: false
     showDraftStatus: false
-    propertyLabels: above
+    propertyLabels: "above"
     titleProperty: note.title
     showTags: false
     cardSize: 250
