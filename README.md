@@ -1,4 +1,4 @@
-# Maggie H.D.'s Tech Portfolio Project
+# Maggie H.D.'s Tech Blog Project
 
 ```sh
 work in progress
